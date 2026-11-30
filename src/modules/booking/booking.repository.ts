@@ -126,3 +126,96 @@ export const getMyBookings = async (
 
   return result.rows;
 };
+
+
+
+
+
+export const cancelBookingTransaction = async (
+  bookingId: number,
+  attendeeId: number,
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Booking ও Event তথ্য lock করে পড়া
+    const bookingResult = await client.query<{
+      id: number;
+      event_id: number;
+      attendee_id: number;
+      tickets_booked: number;
+      status: "confirmed" | "cancelled";
+      date: Date;
+    }>(
+      `SELECT
+         bookings.id,
+         bookings.event_id,
+         bookings.attendee_id,
+         bookings.tickets_booked,
+         bookings.status,
+         events.date
+       FROM bookings
+       JOIN events ON bookings.event_id = events.id
+       WHERE bookings.id = $1
+       FOR UPDATE OF bookings`,
+      [bookingId],
+    );
+
+    const booking = bookingResult.rows[0];
+
+    if (!booking) {
+      throw new AppError(404, "Booking not found");
+    }
+
+    // 2. Booking-এর owner কি না
+    if (booking.attendee_id !== attendeeId) {
+      throw new AppError(
+        403,
+        "You are not allowed to cancel this booking",
+      );
+    }
+
+    // 3. Already cancelled কি না
+    if (booking.status === "cancelled") {
+      throw new AppError(409, "Booking already cancelled");
+    }
+
+    // 4. Event past কি না
+    if (new Date(booking.date).getTime() < Date.now()) {
+      throw new AppError(
+        400,
+        "Cannot cancel booking for a past event",
+      );
+    }
+
+    // 5. Booking status cancelled করা
+    await client.query(
+      `UPDATE bookings
+       SET status = 'cancelled',
+           updated_at = NOW()
+       WHERE id = $1`,
+      [booking.id],
+    );
+
+    // 6. Event-এর seat ফিরিয়ে দেওয়া
+    await client.query(
+      `UPDATE events
+       SET available_seats = available_seats + $1,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [booking.tickets_booked, booking.event_id],
+    );
+
+    // 7. Transaction সফল
+    await client.query("COMMIT");
+
+    return booking;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};

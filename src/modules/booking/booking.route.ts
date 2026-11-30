@@ -6,6 +6,7 @@ import authorize from "../../middleware/authorize";
 import { 
     createBookingController,
     getMyBookingsController,
+    cancelBookingController,
  } from "./booking.controller";
 
 const router = Router();
@@ -29,3 +30,12 @@ router.post(
 );
 
 export default router;
+
+
+
+router.patch(
+  "/:id/cancel",
+  auth,
+  authorize("attendee", "organizer"),
+  cancelBookingController,
+);

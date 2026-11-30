@@ -1,6 +1,7 @@
 import { 
     createBookingTransaction,
     getMyBookings, 
+    cancelBookingTransaction,
 } from "./booking.repository";
 
 import type { CreateBookingInput } from "./booking.validation";
@@ -35,4 +36,15 @@ export const getMyBookingsService = async (
     ...booking,
     total_price: Number(booking.total_price),
   }));
+};
+
+
+export const cancelBookingService = async (
+  bookingId: number,
+  attendeeId: number,
+) => {
+  return await cancelBookingTransaction(
+    bookingId,
+    attendeeId,
+  );
 };

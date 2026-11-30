@@ -5,6 +5,7 @@ import AppError from "../../errors/AppError";
 import { 
     createBookingService,
     getMyBookingsService,
+    cancelBookingService,
  } from "./booking.service";
 
 import { createBookingValidationSchema } from "./booking.validation";
@@ -54,5 +55,35 @@ export const getMyBookingsController = async (
     success: true,
     message: "Bookings retrieved successfully",
     data: bookings,
+  });
+};
+
+
+
+
+
+export const cancelBookingController = async (
+  req: Request,
+  res: Response,
+) => {
+  const bookingId = Number(req.params.id);
+
+  if (!Number.isInteger(bookingId) || bookingId <= 0) {
+    throw new AppError(400, "Invalid booking ID");
+  }
+
+  if (!req.user) {
+    throw new AppError(401, "You are not authorized");
+  }
+
+  await cancelBookingService(
+    bookingId,
+    req.user.id,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Booking cancelled successfully",
+    data: null,
   });
 };
