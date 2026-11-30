@@ -1,11 +1,17 @@
 
-import AppError from "../../errors/AppError.js";
-import type { CreateEventInput } from "./event.validation.js";
+import AppError from "../../errors/AppError";
+
+import type { 
+  CreateEventInput,
+  UpdateEventInput,
+ } from "./event.validation";
 
 import { 
   createEvent,  
   getAllEvents,
   getEventById,
+  updateEvent,
+  getConfirmedBookedTickets,
 } from "./event.repository.js";
 
 export const createEventService = async (
@@ -46,5 +52,64 @@ export const getEventByIdService = async (eventId: number) => {
   return {
     ...event,
     price: Number(event.price),
+  };
+};
+
+
+
+
+
+
+export const updateEventService = async (
+  eventId: number,
+  organizerId: number,
+  payload: UpdateEventInput,
+) => {
+
+  const updatePayload: UpdateEventInput & {
+  available_seats?: number;
+} = { ...payload };
+
+  const existingEvent = await getEventById(eventId);
+
+  if (!existingEvent) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (existingEvent.organizer_id !== organizerId) {
+    throw new AppError(
+      403,
+      "You are not allowed to update this event",
+    );
+  }
+
+  if (payload.total_seats !== undefined) {
+    const bookedTickets =
+      await getConfirmedBookedTickets(eventId);
+
+    if (payload.total_seats < bookedTickets) {
+      throw new AppError(
+        400,
+        "Total seats cannot be less than confirmed booked tickets",
+      );
+    }
+
+   updatePayload.available_seats =
+      payload.total_seats - bookedTickets;
+  }
+
+  const updatedEvent = await updateEvent(
+    eventId,
+    organizerId,
+    updatePayload,
+  );
+
+  if (!updatedEvent) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return {
+    ...updatedEvent,
+    price: Number(updatedEvent.price),
   };
 };

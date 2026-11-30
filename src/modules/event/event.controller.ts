@@ -1,13 +1,14 @@
 
 import type { Request, Response } from "express";
 import AppError from "../../errors/AppError";
-import { createEventValidationSchema } from "./event.validation";
+import { createEventValidationSchema, updateEventValidationSchema } from "./event.validation";
 
 
 import { 
   createEventService,
   getAllEventsService,
   getEventByIdService,
+  updateEventService,
  } from "./event.service";
 
 export const createEventController = async (
@@ -77,5 +78,44 @@ export const getEventByIdController = async (
     success: true,
     message: "Event retrieved successfully",
     data: event,
+  });
+};
+
+
+
+export const updateEventController = async (
+  req: Request,
+  res: Response,
+) => {
+  const eventId = Number(req.params.id);
+
+  if (!Number.isInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const validationResult =
+    updateEventValidationSchema.safeParse(req.body);
+
+  if (!validationResult.success) {
+    throw new AppError(
+      400,
+      "Validation failed",
+    );
+  }
+
+  if (!req.user) {
+    throw new AppError(401, "You are not authorized");
+  }
+
+  const updatedEvent = await updateEventService(
+    eventId,
+    req.user.id,
+    validationResult.data,
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Event updated successfully",
+    data: updatedEvent,
   });
 };

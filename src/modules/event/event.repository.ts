@@ -1,6 +1,11 @@
 
-import { pool } from "../../config/db.js";
-import type { CreateEventInput } from "./event.validation.js";
+import { pool } from "../../config/db";
+
+import type { 
+  CreateEventInput,
+  UpdateEventInput,
+ } from "./event.validation";
+
 
 export interface EventRecord {
   id: number;
@@ -152,4 +157,58 @@ export const getEventById = async (
   );
 
   return result.rows[0] ?? null;
+};
+
+
+
+export const updateEvent = async (
+  eventId: number,
+  organizerId: number,
+  payload: UpdateEventInput & {
+    available_seats?: number;
+  },
+): Promise<EventRecord | null> => {
+  const fields = Object.keys(payload);
+
+  const values = Object.values(payload);
+
+  const setClauses = fields.map(
+    (field, index) => `${field} = $${index + 1}`,
+  );
+
+  setClauses.push("updated_at = NOW()");
+
+  values.push(eventId, organizerId);
+
+  const eventIdPosition = values.length - 1;
+  const organizerIdPosition = values.length;
+
+  const result = await pool.query<EventRecord>(
+    `UPDATE events
+     SET ${setClauses.join(", ")}
+     WHERE id = $${eventIdPosition}
+       AND organizer_id = $${organizerIdPosition}
+     RETURNING id, title, description, category, date,
+       location, total_seats, available_seats, price,
+       organizer_id, created_at, updated_at`,
+    values,
+  );
+
+  return result.rows[0] ?? null;
+};
+
+
+
+export const getConfirmedBookedTickets = async (
+  eventId: number,
+): Promise<number> => {
+  const result = await pool.query<{ total: string }>(
+    `SELECT COALESCE(SUM(tickets_booked), 0) AS total
+     FROM bookings
+     WHERE event_id = $1
+       AND status = 'confirmed'`,
+    [eventId],
+  );
+
+  return Number(result.rows[0]?.total ?? 0);
 };
