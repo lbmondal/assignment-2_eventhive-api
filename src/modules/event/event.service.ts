@@ -12,6 +12,7 @@ import {
   getEventById,
   updateEvent,
   getConfirmedBookedTickets,
+  deleteEvent,
 } from "./event.repository.js";
 
 export const createEventService = async (
@@ -112,4 +113,40 @@ export const updateEventService = async (
     ...updatedEvent,
     price: Number(updatedEvent.price),
   };
+};
+
+
+
+export const deleteEventService = async (
+  eventId: number,
+  organizerId: number,
+) => {
+  const existingEvent = await getEventById(eventId);
+
+  if (!existingEvent) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (existingEvent.organizer_id !== organizerId) {
+    throw new AppError(
+      403,
+      "You are not allowed to delete this event",
+    );
+  }
+
+  const bookedTickets =
+    await getConfirmedBookedTickets(eventId);
+
+  if (bookedTickets > 0) {
+    throw new AppError(
+      400,
+      "Cannot delete event with confirmed bookings",
+    );
+  }
+
+  const deleted = await deleteEvent(eventId, organizerId);
+
+  if (!deleted) {
+    throw new AppError(404, "Event not found");
+  }
 };

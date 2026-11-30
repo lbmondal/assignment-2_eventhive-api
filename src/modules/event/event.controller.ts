@@ -9,6 +9,7 @@ import {
   getAllEventsService,
   getEventByIdService,
   updateEventService,
+  deleteEventService,
  } from "./event.service";
 
 export const createEventController = async (
@@ -117,5 +118,31 @@ export const updateEventController = async (
     success: true,
     message: "Event updated successfully",
     data: updatedEvent,
+  });
+};
+
+
+
+
+export const deleteEventController = async (
+  req: Request,
+  res: Response,
+) => {
+  const eventId = Number(req.params.id);
+
+  if (!Number.isInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  if (!req.user) {
+    throw new AppError(401, "You are not authorized");
+  }
+
+  await deleteEventService(eventId, req.user.id);
+
+  res.status(200).json({
+    success: true,
+    message: "Event deleted successfully",
+    data: null,
   });
 };

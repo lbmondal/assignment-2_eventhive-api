@@ -212,3 +212,20 @@ export const getConfirmedBookedTickets = async (
 
   return Number(result.rows[0]?.total ?? 0);
 };
+
+
+
+export const deleteEvent = async (
+  eventId: number,
+  organizerId: number,
+): Promise<boolean> => {
+  const result = await pool.query(
+    `DELETE FROM events
+     WHERE id = $1
+       AND organizer_id = $2
+     RETURNING id`,
+    [eventId, organizerId],
+  );
+
+  return (result.rowCount ?? 0) > 0;
+};

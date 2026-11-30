@@ -8,6 +8,7 @@ import {
   getAllEventsController,
    getEventByIdController,
    updateEventController,
+   deleteEventController,
  } from "./event.controller";
 
 const router = Router();
@@ -24,6 +25,14 @@ router.patch(
   auth,
   authorize("organizer"),
   updateEventController,
+);
+
+//delete route
+router.delete(
+  "/:id",
+  auth,
+  authorize("organizer"),
+  deleteEventController,
 );
 
 
