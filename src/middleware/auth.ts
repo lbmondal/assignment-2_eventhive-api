@@ -5,7 +5,7 @@ import type {
   NextFunction,
 } from "express";
 import jwt from "jsonwebtoken";
-import AppError from "../errors/AppError.js";
+import AppError from "../errors/AppError";
 
 const auth = (
   req: Request,

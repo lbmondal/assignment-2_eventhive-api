@@ -4,7 +4,7 @@ import type {
   Response,
   NextFunction,
 } from "express";
-import AppError from "../errors/AppError.js";
+import AppError from "../errors/AppError";
 
 const globalErrorHandler = (
   error: unknown,

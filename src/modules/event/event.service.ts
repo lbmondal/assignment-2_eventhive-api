@@ -13,7 +13,7 @@ import {
   updateEvent,
   getConfirmedBookedTickets,
   deleteEvent,
-} from "./event.repository.js";
+} from "./event.repository";
 
 export const createEventService = async (
   payload: CreateEventInput,

@@ -32,7 +32,7 @@ export const createBookingTransaction = async (
       throw new AppError(404, "Event not found");
     }
 
-    // 2. Own Event booking not allow
+    // Own Event booking not allow
     if (event.organizer_id === attendeeId) {
       throw new AppError(
         403,
@@ -40,7 +40,7 @@ export const createBookingTransaction = async (
       );
     }
 
-    // 3. Past Event booking not allow
+    // Past Event booking not allow
     if (new Date(event.date).getTime() < Date.now()) {
       throw new AppError(
         400,
@@ -48,7 +48,7 @@ export const createBookingTransaction = async (
       );
     }
 
-    // 4. check abalabel seat
+    // check abalabel seat
     if (event.available_seats < payload.tickets_booked) {
       throw new AppError(
         400,
@@ -56,11 +56,11 @@ export const createBookingTransaction = async (
       );
     }
 
-    // 5. Total price calculate
+    // Total price calculate
     const totalPrice =
       Number(event.price) * payload.tickets_booked;
 
-    // 6. Seat (-)
+    // Seat (-)
     await client.query(
       `UPDATE events
        SET available_seats = available_seats - $1,
@@ -69,7 +69,7 @@ export const createBookingTransaction = async (
       [payload.tickets_booked, event.id],
     );
 
-    // 7. Create Booking 
+    // Create Booking 
     const bookingResult = await client.query(
       `INSERT INTO bookings
        (event_id, attendee_id, tickets_booked, total_price, status)
@@ -83,7 +83,7 @@ export const createBookingTransaction = async (
       ],
     );
 
-    // 8. Transaction Success
+    // Transaction Success
     await client.query("COMMIT");
 
     return bookingResult.rows[0];
@@ -140,7 +140,7 @@ export const cancelBookingTransaction = async (
   try {
     await client.query("BEGIN");
 
-    // 1. Booking ও Event তথ্য lock করে পড়া
+   
     const bookingResult = await client.query<{
       id: number;
       event_id: number;
@@ -169,7 +169,7 @@ export const cancelBookingTransaction = async (
       throw new AppError(404, "Booking not found");
     }
 
-    // 2. Booking-এর owner কি না
+    // Check Booking owner
     if (booking.attendee_id !== attendeeId) {
       throw new AppError(
         403,
@@ -177,12 +177,12 @@ export const cancelBookingTransaction = async (
       );
     }
 
-    // 3. Already cancelled কি না
+    // Check Already cancelled 
     if (booking.status === "cancelled") {
       throw new AppError(409, "Booking already cancelled");
     }
 
-    // 4. Event past কি না
+    // Check Event past 
     if (new Date(booking.date).getTime() < Date.now()) {
       throw new AppError(
         400,
@@ -190,7 +190,7 @@ export const cancelBookingTransaction = async (
       );
     }
 
-    // 5. Booking status cancelled করা
+    // Booking status cancelled
     await client.query(
       `UPDATE bookings
        SET status = 'cancelled',
@@ -199,7 +199,7 @@ export const cancelBookingTransaction = async (
       [booking.id],
     );
 
-    // 6. Event-এর seat ফিরিয়ে দেওয়া
+    // Event seat update
     await client.query(
       `UPDATE events
        SET available_seats = available_seats + $1,
@@ -208,7 +208,7 @@ export const cancelBookingTransaction = async (
       [booking.tickets_booked, booking.event_id],
     );
 
-    // 7. Transaction সফল
+    // Transaction successfull
     await client.query("COMMIT");
 
     return booking;
