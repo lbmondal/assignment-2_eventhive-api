@@ -110,14 +110,17 @@ Base URL:
 
 ### Authentication API
 
-Method : POST | Endpoint: /auth/signup | Access: Public | Activities: নতুন User তৈরি
+Method : POST | Endpoint: /auth/signup | Access: Public | Activities: নতুন User তৈর
+ি
 Method : POST | Endpoint: /auth/login | Access: Public | Activities: Login করে JWT Token পাওয়া
+
 
 Signup-এর সময় `name`, `email`, `password` এবং Optional `role` পাঠাতে হবে।
 
 Available Role:
 
 - `attendee`
+  
 - `organizer`
 
 Role না দিলে Default Role হবে `attendee`।
@@ -125,9 +128,13 @@ Role না দিলে Default Role হবে `attendee`।
 ### Event API
 
 Method : POST | Endpoint: `/events` | Access: Organizer | Activities: নতুন Event তৈরি
+
 Method : GET | Endpoint: `/events` | Access: Public | Activities: সব Event দেখা
+
 Method : GET | Endpoint: `/events/:id` | Access: Public | Activities: নির্দিষ্ট Event-এর বিস্তারিত দেখা 
+
 Method : PATCH | Endpoint: `/events/:id` | Access: Event Owner | Activities: Event Update
+
 Method : DELETE | Endpoint: `/events/:id` | Access: Event Owner | Activities: Event Delete
 
 
@@ -141,8 +148,11 @@ Event-এর Title অথবা Description দিয়ে Search করা যা
 ### Booking API
 
  Method: POST | Endpoint: `/bookings` | Access: Authenticated User | Activities: Event-এর Ticket বুক করা |
+ 
  Method: GET | Endpoint: `/bookings` | Access: Authenticated User | Activities: নিজের Booking দেখা |
+ 
  Method: PATCH | Endpoint: `/bookings/:id/cancel` | Access: Booking Owner | Activities: Booking বাতিল করা |
+ 
 
 Booking করার সময় Event-এর Available Seat যাচাই করা হয়। Booking ও Cancellation-এর ক্ষেত্রে Database Transaction ব্যবহার করা হয়েছে, যাতে আসনসংখ্যা সঠিক থাকে।
 
@@ -185,9 +195,12 @@ Validation Error হলে Response-এ অতিরিক্ত `errors` Field 
 
 প্রধান তিনটি Table:
 
-- `users` — ব্যবহারকারীর তথ্য সংরক্ষণ 
-- `events` — ইভেন্টের তথ্য সংরক্ষণ 
-- `bookings` — টিকিট বুকিংয়ের তথ্য সংরক্ষণ 
+- `users` — ব্যবহারকারীর তথ্য সংরক্ষণ
+  
+- `events` — ইভেন্টের তথ্য সংরক্ষণ
+  
+- `bookings` — টিকিট বুকিংয়ের তথ্য সংরক্ষণ
+  
 
 SQL Injection প্রতিরোধে Parameterized SQL Query ব্যবহার করা হয়েছে।
 
