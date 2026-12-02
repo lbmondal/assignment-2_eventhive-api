@@ -189,6 +189,6 @@ SQL Injection প্রতিরোধে Parameterized SQL Query ব্যব�
 
 ## Deployment
 
-**Live API URL:** Deployment সম্পন্ন হলে এখানে Live API Link যুক্ত করো।
+**Live API URL:**  https://eventhive-api-rosy.vercel.app
 
 
