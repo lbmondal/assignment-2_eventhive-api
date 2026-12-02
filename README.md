@@ -73,6 +73,7 @@ EventHive API একটি ইভেন্ট ব্যবস্থাপনা 
             |index.d.ts
             
 |app.ts
+
 |server.ts
 
 
@@ -86,18 +87,19 @@ EventHive API একটি ইভেন্ট ব্যবস্থাপনা 
 - **Repository:** Database Query সম্পাদন করে।
 
 
-API পাওয়া যাবে:
-
-`http://localhost:5000`
 
 ## Available Scripts
 
 | Command 
 
  `npm run dev` : Development Server চালু করে 
+ 
  `npm run typecheck` : TypeScript-এর Type Error পরীক্ষা করে 
+ 
  `npm run build` : Production Build তৈরি করে 
+ 
  `npm start` : Production Build চালু করে 
+ 
  `npm run db:migrate` : Database Schema Initialize করে 
 
 ## API Documentation
