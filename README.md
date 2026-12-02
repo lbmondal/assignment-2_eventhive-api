@@ -110,8 +110,8 @@ Base URL:
 
 ### Authentication API
 
-Method : POST | Endpoint: /auth/signup | Access: Public | Activities: নতুন User তৈর
-ি
+Method : POST | Endpoint: /auth/signup | Access: Public | Activities: নতুন User তৈরী
+
 Method : POST | Endpoint: /auth/login | Access: Public | Activities: Login করে JWT Token পাওয়া
 
 
